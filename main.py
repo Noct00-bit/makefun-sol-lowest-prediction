@@ -1,34 +1,36 @@
 """SOL 24h lowest-price call for the make.fun prediction bounty.
 
-Round-2 refresh, snapshot 2026-12-09 ~00:00 UTC (SOL/USDT, Finnhub and
-CoinGlass): price about 59.80, 24h range 58.54-61.14 (width 2.60),
-+1% over 24h but -17.5% over 7 days. Daily lows: Dec 8 58.58,
-Dec 7 58.94, Dec 6 56.49, Dec 5 53.02. The FOMC decision lands
-Dec 9 19:00 UTC, inside this call's 24h window.
+Final refresh, snapshot 2026-12-09 10:55 UTC (SOL/USDT, Finnhub):
+price 60.54, 24h range 58.58-61.26, +1% over 24h, -17.5% over 7 days.
+Daily ranges: Dec 8 2.58 (61.16-58.58), Dec 7 4.03 (62.97-58.94),
+Dec 6 6.51 (63.00-56.49); 3-day average range 4.37. The FOMC decision
+lands Dec 9 19:00 UTC, inside this call's 24h window.
 
-Derivation: price is ranging sideways above the 58.54 low into the
-decision, so the likely low is the event wick, not a breakdown flush.
-That wick sweeps the 58.54 stops by half the compressed 2.60 range
-(58.54 - 1.30 = 57.24), where the 57.14 support shelf sits just above
-Dec 6's 56.49 low and its demand zone.
+Derivation (rally scenario): SOL reclaimed $60 into the decision, so
+the likely low is the decision dip, not a breakdown flush. That dip
+sweeps the $59.50 session low by 30% of the 3-day average range
+(59.50 - 1.31 = 58.19) and stalls above the $58.02 support shelf,
+well above Dec 6's $56.49 low.
 """
 
 import os
 
-RANGE_HIGH = 61.14  # 24h high
-RANGE_LOW = 58.54  # 24h low: the stop shelf the wick sweeps
-SUPPORT = 57.14  # support shelf under the sweep
-DEC6_LOW = 56.49  # Dec 6 low the shelf protects
+PRICE_NOW = 60.54  # snapshot price, 2026-12-09 10:55 UTC
+SESSION_LOW = 59.50  # today's session low the dip sweeps
+DAILY_RANGES = (2.58, 4.03, 6.51)  # Dec 8, Dec 7, Dec 6 range widths
+SWEEP_FRAC = 0.30  # FOMC dip depth as a share of the average range
+SUPPORT = 58.02  # support shelf the dip stalls above
 
 
 def build_line() -> str:
-    range_width = round(RANGE_HIGH - RANGE_LOW, 2)  # 2.60
-    target = round(RANGE_LOW - range_width / 2, 2)  # 57.24
+    avg_range = round(sum(DAILY_RANGES) / len(DAILY_RANGES), 2)  # 4.37
+    sweep = round(SWEEP_FRAC * avg_range, 2)  # 1.31
+    target = round(SESSION_LOW - sweep, 2)  # 58.19
     line = (
-        f"${target:.2f} - SOL holds ${RANGE_LOW:.2f} pre-FOMC; "
-        f"the 19:00Z wick sweeps that low by half its ${range_width:.2f} "
-        f"range, then ${SUPPORT:.2f} support halts it above "
-        f"Dec 6's ${DEC6_LOW:.2f}."
+        f"${target:.2f} - SOL reclaimed ${PRICE_NOW:.2f} pre-FOMC; "
+        f"tonight's 19:00Z dip sweeps the ${SESSION_LOW:.2f} session low "
+        f"by ${sweep:.2f} (30% of its ${avg_range:.2f} range) "
+        f"and stalls above ${SUPPORT:.2f} support."
     )
     assert 1 <= len(line) <= 180, len(line)
     return line
